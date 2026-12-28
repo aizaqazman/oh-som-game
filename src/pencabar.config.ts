@@ -1,29 +1,29 @@
 import type { Pilihan } from '../shared/permainan.js'
 
-export type Aksi = 'tenang' | Pilihan | 'menang' | 'kalah'
+export type Aksi = 'tenang' | 'semangat' | Pilihan | 'menang' | 'kalah'
 
 export interface Pencabar {
   nama: string
-  /** Fail dalam folder public/. Boleh .mp4, .webm, .jpg, .png atau .webp. null = guna watak kartun. */
-  media: Record<Aksi, string> | null
+  /** Fail dalam folder public/. Boleh .mp4, .webm, .jpg, .png atau .webp. null = guna watak kartun.
+   *  Hanya `tenang` wajib; aksi yang tiada fail akan guna `tenang`. Gambar pegun digerakkan oleh game ikut dialog. */
+  media: ({ tenang: string } & Partial<Record<Aksi, string>>) | null
 }
 
 /**
- * Tukar kepada true selepas:
- *  1. Dato Aliff Syukri (atau pengurusannya) beri kebenaran bertulis, dan
- *  2. enam klip rakaman sebenar beliau ada dalam public/pencabar/
+ * Dato Aliff Syukri ialah duta rasmi Siti Jewels. Tukar kepada false untuk guna watak kartun Rimau Som
+ * (contohnya bila tempoh duta tamat). Sebelum guna gambar atau dialog baru, pastikan:
+ *  1. Dato Aliff Syukri (atau pengurusannya) beri kebenaran bertulis untuk nama, wajah dan dialog (src/dialog.ts), dan
+ *  2. gambar atau klip yang diluluskan beliau ada dalam public/pencabar/
  */
-const GUNA_DATO_ALIFF: boolean = false
+const GUNA_DATO_ALIFF: boolean = true
 
 const datoAliff: Pencabar = {
   nama: 'Dato Aliff Syukri',
   media: {
-    tenang: '/pencabar/tenang.mp4',
-    batu: '/pencabar/batu.mp4',
-    gunting: '/pencabar/gunting.mp4',
-    kertas: '/pencabar/kertas.mp4',
-    menang: '/pencabar/menang.mp4', // aksi bila pencabar menang perlawanan
-    kalah: '/pencabar/kalah.mp4', // aksi bila pencabar kalah perlawanan
+    tenang: '/pencabar/tenang.webp',
+    semangat: '/pencabar/semangat.webp',
+    menang: '/pencabar/menang.webp', // pencabar menang (customer kalah)
+    kalah: '/pencabar/kalah.webp', // pencabar kalah (customer menang)
   },
 }
 

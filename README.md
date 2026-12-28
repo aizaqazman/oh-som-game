@@ -35,33 +35,28 @@ Buka http://localhost:5173. Tanpa `DATABASE_URL`, game guna database tempatan da
 4. Tekan **Deploy**.
 5. Uji: main satu perlawanan sampai menang, kemudian semak nama di papan juara.
 
-## Voucher RM10/gram
+## Voucher
 
-Pemain yang capai 3 mata dulu terus dapat voucher atas nama yang ditulis pada permulaan game. Tiada kod dan tiada nombor telefon.
+Pemain yang capai 3 mata dulu dapat voucher **OFF RM10 / EXTRA RM5** atas nama yang ditulis pada permulaan game. Tiada kod dan tiada nombor telefon. Semua voucher sah sehingga 1 Januari 2027; selepas itu game masih boleh dimain, tapi voucher baru tidak dikeluarkan.
 
 **Cara staf terima voucher:** minta customer buka voucher pada telefon mereka (bukan screenshot), tekan **Gunakan voucher** dan **Ya, gunakan sekarang**. Skrin bertukar kepada "Sudah digunakan" dengan tarikh dan masa. Selepas itu voucher tak boleh digunakan lagi.
 
 - Satu browser dapat satu voucher. Customer yang tukar telefon, atau padam data browser, boleh menang voucher baru.
-- Nama kedai, nilai tawaran dan tempoh sah (30 hari) diubah dalam `shared/voucher.ts`.
+- Nama kedai, ayat tawaran dan tarikh akhir diubah dalam `shared/voucher.ts`.
 - Kalau database Neon sudah dibuat sebelum ini, jalankan `npm run db:migrate` sekali lagi. Jadual lama `vouchers` dan `staf_cubaan` (kalau ada) tidak lagi digunakan dan tidak dipadam.
 
-## Pasang Dato Aliff Syukri sebagai pencabar
+## Dialog pencabar
 
-Game bermula dengan watak kartun Rimau Som. Untuk guna Dato Aliff Syukri yang sebenar:
+Ayat dan reaksi diubah dalam `src/dialog.ts`. Watak bergerak ikut aksi setiap dialog.
 
-1. Dapatkan kebenaran bertulis beliau atau pengurusannya: guna nama, wajah dan video dalam game ini, untuk jenama mana, dan berapa lama.
-2. Rakam enam klip:
+## Gambar Dato Aliff Syukri
 
-| Fail dalam `public/pencabar/` | Aksi | Panjang |
-| --- | --- | --- |
-| `tenang.mp4` | Pandang kamera, sedia nak lawan (dimainkan berulang) | 3-5 saat |
-| `batu.mp4` | Tunjuk batu | 1-2 saat |
-| `gunting.mp4` | Tunjuk gunting | 1-2 saat |
-| `kertas.mp4` | Tunjuk kertas | 1-2 saat |
-| `menang.mp4` | Raikan bila beliau menang perlawanan | 2-4 saat |
-| `kalah.mp4` | Reaksi bila beliau kalah perlawanan | 2-4 saat |
+Pencabar ialah Dato Aliff Syukri, duta rasmi Siti Jewels. Empat reaksi ada dalam `public/pencabar/`: `tenang`, `semangat`, `menang`, `kalah` (.webp, latar lutsinar).
 
-3. Dalam `src/pencabar.config.ts`, tukar `GUNA_DATO_ALIFF` kepada `true`.
+- Pastikan beliau atau pengurusannya meluluskan gambar dan setiap ayat dalam `src/dialog.ts`.
+- Untuk tukar gambar, gantikan fail dengan nama yang sama.
+- Bila tempoh duta tamat, tukar `GUNA_DATO_ALIFF` kepada `false` dalam `src/pencabar.config.ts` dan padam gambar dalam `public/pencabar/`. Game kembali kepada kartun Rimau Som.
 
-Tip rakaman: bingkai segi empat sama (contoh 720x720), kamera dan lampu tak berubah antara klip, dan **tangan sudah menunjukkan pilihan dari frame pertama** supaya keputusan nampak serentak. Klip dimainkan tanpa suara. Sasarkan bawah 1 MB setiap klip. Foto (.jpg, .png, .webp) pun boleh; ubah nama fail dalam config.
-"# oh-som-game" 
+## Warna dan logo
+
+Warna emerald dan emas ada di bahagian atas `src/gaya.css` (`--emerald`, `--emas`, `--dakwat`, `--hijau`). Logo header ialah `public/logo-siti-jewels.png`.

@@ -5,8 +5,12 @@ import { after, before, test } from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
 import app from '../server/app.js'
 import { pasangDb, type Baris } from '../server/db.js'
-import { hariTerakhir } from '../shared/voucher.js'
+import { hariTerakhir, VOUCHER } from '../shared/voucher.js'
 
+// Ujian mesti lulus juga selepas promosi sebenar tamat.
+assert.equal(VOUCHER.sahSehingga, '2027-01-01')
+VOUCHER.sahSehingga = '2099-01-01'
+const hariUjian = '1 Januari 2099'
 const db = new PGlite()
 let asas = ''
 let server: ReturnType<typeof app.listen>
@@ -53,9 +57,8 @@ test('hanya pemenang dapat voucher, satu untuk setiap pemain', async () => {
   for (const s of serentak) assert.deepEqual(s.data, serentak[0].data)
   const v = serentak[0].data
   assert.equal(v.nama, 'Aina')
-  assert.equal(v.tawaran, 'RM10/gram')
-  const jangka = new Intl.DateTimeFormat('ms-MY', { dateStyle: 'long', timeZone: 'Asia/Kuala_Lumpur' }).format(Date.now() + 30 * 864e5)
-  assert.equal(hariTerakhir(v.luput), jangka)
+  assert.equal(v.tawaran, 'OFF RM10 / EXTRA RM5')
+  assert.equal(hariTerakhir(v.luput), hariUjian)
 
   const lagi = await mainHingga('menang', m.playerId)
   assert.deepEqual((await hantar(`/matches/${lagi.matchId}/voucher`)).data, v)
@@ -73,4 +76,14 @@ test('voucher ditebus sekali sahaja, dan tidak selepas luput', async () => {
   await hantar(`/matches/${n.matchId}/voucher`)
   await db.query('UPDATE player_vouchers SET luput = now() WHERE match_id = $1', [n.matchId])
   assert.equal((await hantar(`/matches/${n.matchId}/voucher/tebus`)).status, 409)
+})
+
+test('tiada voucher baru selepas promosi tamat, voucher lama kekal boleh dilihat', async () => {
+  const a = await mainHingga('menang')
+  await hantar(`/matches/${a.matchId}/voucher`)
+  const b = await mainHingga('menang')
+  VOUCHER.sahSehingga = '2020-01-01'
+  assert.equal((await hantar(`/matches/${b.matchId}/voucher`)).status, 403)
+  assert.equal((await hantar(`/matches/${a.matchId}/voucher`)).status, 200)
+  VOUCHER.sahSehingga = '2099-01-01'
 })

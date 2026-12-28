@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { PILIHAN, type MulaBalasan, type Pilihan, type PusinganBalasan } from '../../shared/permainan.js'
-import { VOUCHER } from '../../shared/voucher.js'
+import { promoTamat } from '../../shared/voucher.js'
 import { mainPusingan } from '../api.js'
 import { pencabar, type Aksi } from '../pencabar.config.js'
+import { DIALOG } from '../dialog.js'
+import { Dialog } from './Dialog.js'
 import { Tangan } from './Tangan.js'
 import { WajahPencabar } from './WajahPencabar.js'
 
@@ -33,6 +35,8 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
   const [hasil, setHasil] = useState<PusinganBalasan | null>(null)
   const [ralat, setRalat] = useState('')
   const [sibuk, setSibuk] = useState(false)
+  const [dialog, setDialog] = useState(false)
+  const [bercakap, setBercakap] = useState(false)
   const kunci = useRef(false)
   const hidup = useRef(true)
 
@@ -42,6 +46,14 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
   }, [])
 
   const tamat = fasa === 'tunjuk' && hasil !== null && hasil.status !== 'aktif'
+
+  // Beri masa pemain nampak tangan terakhir sebelum pencabar bercakap.
+  useEffect(() => {
+    if (!tamat) return
+    const t = setTimeout(() => setDialog(true), 1300)
+    return () => clearTimeout(t)
+  }, [tamat])
+  const bolehTuntut = adaVoucher || !promoTamat()
 
   async function pilih(p: Pilihan) {
     if (kunci.current || tamat) return
@@ -107,10 +119,18 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
     <main className={`gelanggang ${fasa} ${tunjuk ? `hasil-${tunjuk.keputusan}` : ''}`}>
       <section className="separuh lawan">
         <div className="sudut">
-          <WajahPencabar aksi={aksi} />
+          <WajahPencabar aksi={aksi} bercakap={bercakap} />
           <Papan nama={pencabar.nama} skor={hasil?.skorLawan ?? 0} />
         </div>
-        <div className="tangan"><Tangan pilihan={tanganLawan} lengan="var(--hijau)" /></div>
+        {dialog && hasil ? (
+          <Dialog
+            babak={[hasil.status === 'kalah' ? DIALOG.customerKalah : bolehTuntut ? DIALOG.customerMenang : DIALOG.customerMenangTanpaVoucher]}
+            no={0}
+            bercakap={setBercakap}
+          />
+        ) : (
+          <div className="tangan"><Tangan pilihan={tanganLawan} lengan="var(--emas)" /></div>
+        )}
       </section>
 
       <p className={`jalur ${nada}`} role="status">{ayat}</p>
@@ -124,12 +144,12 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
 
       {tamat ? (
         <div className="kawalan">
-          {hasil.status === 'menang' && (
+          {hasil.status === 'menang' && bolehTuntut && (
             <button className="butang butang-voucher" onClick={bukaVoucher}>
-              {adaVoucher ? 'Lihat voucher anda' : `Ambil voucher ${VOUCHER.tawaran}`}
+              {adaVoucher ? 'Lihat voucher anda' : 'Claim voucher'}
             </button>
           )}
-          <button className={hasil.status === 'menang' ? 'butang butang-dua' : 'butang'} onClick={semula} disabled={sibuk}>{sibuk ? 'Sekejap…' : 'Lawan semula'}</button>
+          <button className={hasil.status === 'menang' ? 'butang butang-dua' : 'butang'} onClick={semula} disabled={sibuk}>{sibuk ? 'Sekejap…' : 'Lawan Balik'}</button>
           <button className="butang butang-dua" onClick={keluar}>Papan juara</button>
         </div>
       ) : (

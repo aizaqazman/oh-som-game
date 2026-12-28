@@ -5,4 +5,10 @@ import '@fontsource-variable/figtree'
 import './gaya.css'
 import { App } from './App.js'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')!).render(<StrictMode>
+    <header className="kepala">
+      <img src="/logo-siti-jewels.png" alt="Siti Jewels" width={582} height={411} />
+    </header>
+    <App />
+  </StrictMode>,
+)

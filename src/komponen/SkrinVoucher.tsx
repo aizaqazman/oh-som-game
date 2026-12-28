@@ -70,8 +70,8 @@ function Tiket({ v, simpan }: { v: Voucher; simpan: (v: Voucher) => void }) {
       <article className={boleh ? 'tiket' : 'tiket tiket-guna'}>
         <div className="tiket-atas">
           <h1>Voucher {VOUCHER.kedai}</h1>
-          <p className="tiket-nilai">OFF {v.tawaran}</p>
-          <p>Potongan harga untuk {v.nama}</p>
+          <p className="tiket-nilai">{v.tawaran}</p>
+          <p>Untuk {v.nama}</p>
         </div>
         <div className="tiket-bawah" aria-live="polite">
           {v.ditebus ? (

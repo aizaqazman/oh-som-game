@@ -1,10 +1,14 @@
 /** Tetapan voucher. Ubah di sini sahaja. */
 export const VOUCHER = {
   kedai: 'Siti Jewels',
-  tawaran: 'RM10/gram',
-  /** Berapa hari voucher boleh digunakan selepas menang. */
-  hariSah: 30,
-} as const
+  tawaran: 'OFF RM10 / EXTRA RM5',
+  /** Hari terakhir voucher sah (tahun-bulan-hari, waktu Malaysia). Selepas ini voucher baru tidak lagi dikeluarkan. */
+  sahSehingga: '2027-01-01',
+}
+
+/** Tengah malam selepas hari terakhir, waktu Malaysia. */
+export const saatLuput = () => new Date(Date.parse(`${VOUCHER.sahSehingga}T00:00:00+08:00`) + 864e5)
+export const promoTamat = () => Date.now() >= saatLuput().getTime()
 
 export interface Voucher {
   matchId: string

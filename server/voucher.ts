@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { VOUCHER, type Voucher } from '../shared/voucher.js'
+import { promoTamat, saatLuput, VOUCHER, type Voucher } from '../shared/voucher.js'
 import { query, type Baris } from './db.js'
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -23,14 +23,13 @@ voucher.param('id', (_req, res, next, id: string) => {
 /** Pemenang ambil voucher. Satu pemain satu voucher: kalau sudah ada, voucher asal dipulangkan. */
 voucher.post('/matches/:id/voucher', async (req, res) => {
   // Kemenangan disahkan dari rekod server, bukan dari browser.
-  await query(
+  if (!promoTamat()) await query(
     `INSERT INTO player_vouchers (match_id, player_id, nama, tawaran, luput)
-     SELECT m.id, p.id, p.nama, $2,
-            ((now() AT TIME ZONE 'Asia/Kuala_Lumpur')::date + $3::int + 1)::timestamp AT TIME ZONE 'Asia/Kuala_Lumpur'
+     SELECT m.id, p.id, p.nama, $2, $3::timestamptz
      FROM matches m JOIN players p ON p.id = m.player_id
      WHERE m.id = $1 AND m.status = 'menang'
      ON CONFLICT DO NOTHING`,
-    [req.params.id, VOUCHER.tawaran, VOUCHER.hariSah],
+    [req.params.id, VOUCHER.tawaran, saatLuput().toISOString()],
   )
   const [v] = await query(
     `SELECT v.* FROM player_vouchers v JOIN matches m ON m.player_id = v.player_id
@@ -38,7 +37,7 @@ voucher.post('/matches/:id/voucher', async (req, res) => {
     [req.params.id],
   )
   if (!v) {
-    res.status(403).json({ ralat: 'Voucher hanya untuk perlawanan yang anda menang.' })
+    res.status(403).json({ ralat: promoTamat() ? 'Promosi voucher ini sudah tamat.' : 'Voucher hanya untuk perlawanan yang anda menang.' })
     return
   }
   res.json(keVoucher(v))
