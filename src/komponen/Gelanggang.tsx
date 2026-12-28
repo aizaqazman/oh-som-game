@@ -1,0 +1,154 @@
+import { useEffect, useRef, useState } from 'react'
+import { PILIHAN, type MulaBalasan, type Pilihan, type PusinganBalasan } from '../../shared/permainan.js'
+import { VOUCHER } from '../../shared/voucher.js'
+import { mainPusingan } from '../api.js'
+import { pencabar, type Aksi } from '../pencabar.config.js'
+import { Tangan } from './Tangan.js'
+import { WajahPencabar } from './WajahPencabar.js'
+
+const NAMA: Record<Pilihan, string> = { batu: 'Batu', gunting: 'Gunting', kertas: 'Kertas' }
+const SEBAB: Record<Pilihan, string> = {
+  batu: 'Batu hancurkan gunting.',
+  gunting: 'Gunting potong kertas.',
+  kertas: 'Kertas balut batu.',
+}
+const KIRAAN = ['Oh…', 'Oh… oh…', 'Som!']
+const REHAT = 380
+const tunggu = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
+
+type Fasa = 'pilih' | 'kira' | 'tunjuk'
+
+interface Props {
+  perlawanan: MulaBalasan
+  mainSemula: () => Promise<void>
+  keluar: () => void
+  menang: (matchId: string) => void
+  adaVoucher: boolean
+  bukaVoucher: () => void
+}
+
+export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher, bukaVoucher }: Props) {
+  const [fasa, setFasa] = useState<Fasa>('pilih')
+  const [kiraan, setKiraan] = useState(0)
+  const [hasil, setHasil] = useState<PusinganBalasan | null>(null)
+  const [ralat, setRalat] = useState('')
+  const [sibuk, setSibuk] = useState(false)
+  const kunci = useRef(false)
+  const hidup = useRef(true)
+
+  useEffect(() => {
+    hidup.current = true
+    return () => { hidup.current = false }
+  }, [])
+
+  const tamat = fasa === 'tunjuk' && hasil !== null && hasil.status !== 'aktif'
+
+  async function pilih(p: Pilihan) {
+    if (kunci.current || tamat) return
+    kunci.current = true
+    setRalat('')
+    setFasa('kira')
+    setKiraan(0)
+    const permintaan = mainPusingan(perlawanan.matchId, hasil?.pusinganSeterusnya ?? 1, p)
+    permintaan.catch(() => {})
+    try {
+      for (let i = 1; i < KIRAAN.length; i++) {
+        await tunggu(REHAT)
+        if (hidup.current) setKiraan(i)
+      }
+      const r = await permintaan
+      if (!hidup.current) return
+      setHasil(r)
+      if (r.status === 'menang') menang(perlawanan.matchId)
+      setFasa('tunjuk')
+    } catch (e) {
+      if (!hidup.current) return
+      setRalat((e as Error).message)
+      setFasa(hasil ? 'tunjuk' : 'pilih')
+    } finally {
+      kunci.current = false
+    }
+  }
+
+  async function semula() {
+    setSibuk(true)
+    setRalat('')
+    try {
+      await mainSemula()
+    } catch (e) {
+      setRalat((e as Error).message)
+      setSibuk(false)
+    }
+  }
+
+  const tunjuk = fasa === 'tunjuk' ? hasil : null
+  const tanganPemain = tunjuk?.pilihanPemain ?? 'batu'
+  const tanganLawan = tunjuk?.pilihanLawan ?? 'batu'
+  const aksi: Aksi = !tunjuk ? 'tenang'
+    : tunjuk.status === 'menang' ? 'kalah'
+    : tunjuk.status === 'kalah' ? 'menang'
+    : tunjuk.pilihanLawan
+
+  let ayat = 'Pilih satu untuk mula.'
+  if (ralat) ayat = ralat
+  else if (fasa === 'kira') ayat = KIRAAN[kiraan]
+  else if (tunjuk) {
+    const { keputusan, status, skorPemain, skorLawan, pilihanPemain, pilihanLawan } = tunjuk
+    if (status === 'menang') ayat = `Anda menang ${skorPemain} lawan ${skorLawan}!`
+    else if (status === 'kalah') ayat = `${pencabar.nama} menang ${skorLawan} lawan ${skorPemain}.`
+    else if (keputusan === 'seri') ayat = 'Sama! Tiada mata, pilih lagi.'
+    else if (keputusan === 'menang') ayat = `${SEBAB[pilihanPemain]} Mata anda!`
+    else ayat = `${SEBAB[pilihanLawan]} Mata lawan.`
+  }
+
+  const nada = ralat ? 'ralat' : tunjuk ? tunjuk.keputusan : ''
+
+  return (
+    <main className={`gelanggang ${fasa} ${tunjuk ? `hasil-${tunjuk.keputusan}` : ''}`}>
+      <section className="separuh lawan">
+        <div className="sudut">
+          <WajahPencabar aksi={aksi} />
+          <Papan nama={pencabar.nama} skor={hasil?.skorLawan ?? 0} />
+        </div>
+        <div className="tangan"><Tangan pilihan={tanganLawan} lengan="var(--hijau)" /></div>
+      </section>
+
+      <p className={`jalur ${nada}`} role="status">{ayat}</p>
+
+      <section className="separuh pemain">
+        <div className="sudut">
+          <Papan nama={perlawanan.nama} skor={hasil?.skorPemain ?? 0} />
+        </div>
+        <div className="tangan"><Tangan pilihan={tanganPemain} lengan="var(--dakwat)" /></div>
+      </section>
+
+      {tamat ? (
+        <div className="kawalan">
+          {hasil.status === 'menang' && (
+            <button className="butang butang-voucher" onClick={bukaVoucher}>
+              {adaVoucher ? 'Lihat voucher anda' : `Ambil voucher ${VOUCHER.tawaran}`}
+            </button>
+          )}
+          <button className={hasil.status === 'menang' ? 'butang butang-dua' : 'butang'} onClick={semula} disabled={sibuk}>{sibuk ? 'Sekejap…' : 'Lawan semula'}</button>
+          <button className="butang butang-dua" onClick={keluar}>Papan juara</button>
+        </div>
+      ) : (
+        <div className="kawalan" role="group" aria-label="Pilihan anda">
+          {PILIHAN.map((p) => (
+            <button key={p} className="pilihan" onClick={() => pilih(p)} aria-disabled={fasa === 'kira'}>
+              <span className="pilihan-ikon"><Tangan pilihan={p} lengan="var(--dakwat)" /></span>
+              {NAMA[p]}
+            </button>
+          ))}
+        </div>
+      )}
+    </main>
+  )
+}
+
+const Papan = ({ nama, skor }: { nama: string; skor: number }) => (
+  <div className="papan">
+    <span className="papan-nama">{nama}</span>
+    <span className="papan-skor" key={skor} aria-label={`${skor} mata`}>{skor}</span>
+  </div>
+)
