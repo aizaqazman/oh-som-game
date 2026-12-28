@@ -1,7 +1,7 @@
 /** Tetapan voucher. Ubah di sini sahaja. */
 export const VOUCHER = {
   kedai: 'Siti Jewels',
-  tawaran: 'OFF RM10 / EXTRA RM5',
+  tawaran: 'OFF RM7 @ EXTRA TRADE IN RM5',
   /** Hari terakhir voucher sah (tahun-bulan-hari, waktu Malaysia). Selepas ini voucher baru tidak lagi dikeluarkan. */
   sahSehingga: '2027-01-01',
 }
