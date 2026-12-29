@@ -60,3 +60,7 @@ Pencabar ialah Dato Aliff Syukri, duta rasmi Siti Jewels. Empat reaksi ada dalam
 ## Warna dan logo
 
 Warna emerald dan emas ada di bahagian atas `src/gaya.css` (`--emerald`, `--emas`, `--dakwat`, `--hijau`). Logo header ialah `public/logo-siti-jewels.png`.
+
+## Tangan 3D
+
+`public/tangan-pemain.webp` dan `public/tangan-lawan.webp` ialah model 3D yang dirender awal, 9 bingkai setiap satu (batu, jari membuka ke gunting, jari membuka ke kertas). Telefon hanya memaparkan gambar, jadi game kekal ringan. Kelajuan gerakan jari ada dalam `src/komponen/Tangan3D.tsx` (`LAJU`).

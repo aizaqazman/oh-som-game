@@ -4,6 +4,8 @@ export type Aksi = 'tenang' | 'semangat' | Pilihan | 'menang' | 'kalah'
 
 export interface Pencabar {
   nama: string
+  /** Nama ringkas di sebelah bola mata. */
+  namaPendek: string
   /** Fail dalam folder public/. Boleh .mp4, .webm, .jpg, .png atau .webp. null = guna watak kartun.
    *  Hanya `tenang` wajib; aksi yang tiada fail akan guna `tenang`. Gambar pegun digerakkan oleh game ikut dialog. */
   media: ({ tenang: string } & Partial<Record<Aksi, string>>) | null
@@ -19,6 +21,7 @@ const GUNA_DATO_ALIFF: boolean = true
 
 const datoAliff: Pencabar = {
   nama: 'Dato Aliff Syukri',
+  namaPendek: 'Dato',
   media: {
     tenang: '/pencabar/tenang.webp',
     semangat: '/pencabar/semangat.webp',
@@ -27,6 +30,6 @@ const datoAliff: Pencabar = {
   },
 }
 
-const rimauSom: Pencabar = { nama: 'Rimau Som', media: null }
+const rimauSom: Pencabar = { nama: 'Rimau Som', namaPendek: 'Rimau', media: null }
 
 export const pencabar: Pencabar = GUNA_DATO_ALIFF ? datoAliff : rimauSom

@@ -4,6 +4,7 @@ import { promoTamat, VOUCHER } from '../../shared/voucher.js'
 import { bacaPemain, papanJuara } from '../api.js'
 import { DIALOG } from '../dialog.js'
 import { Dialog } from './Dialog.js'
+import { muatTangan } from './Tangan3D.js'
 import { WajahPencabar } from './WajahPencabar.js'
 
 interface Props {
@@ -24,6 +25,7 @@ export function Laman({ mula, hadiah, bukaVoucher }: Props) {
   const babakan = tamat ? DIALOG.mula.slice(1) : DIALOG.mula
 
   useEffect(() => {
+    muatTangan()
     papanJuara().then(setJuara, (e: Error) => setRalatJuara(e.message))
   }, [])
 

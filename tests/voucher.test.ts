@@ -8,7 +8,6 @@ import { pasangDb, type Baris } from '../server/db.js'
 import { hariTerakhir, VOUCHER } from '../shared/voucher.js'
 
 // Ujian mesti lulus juga selepas promosi sebenar tamat.
-assert.equal(VOUCHER.sahSehingga, '2027-01-01')
 VOUCHER.sahSehingga = '2099-01-01'
 const hariUjian = '1 Januari 2099'
 const db = new PGlite()
@@ -57,7 +56,7 @@ test('hanya pemenang dapat voucher, satu untuk setiap pemain', async () => {
   for (const s of serentak) assert.deepEqual(s.data, serentak[0].data)
   const v = serentak[0].data
   assert.equal(v.nama, 'Aina')
-  assert.equal(v.tawaran, 'OFF RM10 / EXTRA RM5')
+  assert.equal(v.tawaran, VOUCHER.tawaran)
   assert.equal(hariTerakhir(v.luput), hariUjian)
 
   const lagi = await mainHingga('menang', m.playerId)

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { PILIHAN, type MulaBalasan, type Pilihan, type PusinganBalasan } from '../../shared/permainan.js'
+import { MATA_MENANG, PILIHAN, type MulaBalasan, type Pilihan, type PusinganBalasan } from '../../shared/permainan.js'
 import { promoTamat } from '../../shared/voucher.js'
 import { mainPusingan } from '../api.js'
 import { pencabar, type Aksi } from '../pencabar.config.js'
 import { DIALOG } from '../dialog.js'
 import { Dialog } from './Dialog.js'
-import { Tangan } from './Tangan.js'
+import { IkonTangan, Tangan3D } from './Tangan3D.js'
 import { WajahPencabar } from './WajahPencabar.js'
 
 const NAMA: Record<Pilihan, string> = { batu: 'Batu', gunting: 'Gunting', kertas: 'Kertas' }
@@ -96,7 +96,8 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
   const tunjuk = fasa === 'tunjuk' ? hasil : null
   const tanganPemain = tunjuk?.pilihanPemain ?? 'batu'
   const tanganLawan = tunjuk?.pilihanLawan ?? 'batu'
-  const aksi: Aksi = !tunjuk ? 'tenang'
+  const aksi: Aksi = fasa === 'kira' ? 'semangat'
+    : !tunjuk ? 'tenang'
     : tunjuk.status === 'menang' ? 'kalah'
     : tunjuk.status === 'kalah' ? 'menang'
     : tunjuk.pilihanLawan
@@ -117,30 +118,27 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
 
   return (
     <main className={`gelanggang ${fasa} ${tunjuk ? `hasil-${tunjuk.keputusan}` : ''}`}>
-      <section className="separuh lawan">
-        <div className="sudut">
-          <WajahPencabar aksi={aksi} bercakap={bercakap} />
-          <Papan nama={pencabar.nama} skor={hasil?.skorLawan ?? 0} />
+      <div className="arena">
+        <div className="latar" aria-hidden="true" />
+        <div className="pentas">
+          <div className="muka"><WajahPencabar aksi={aksi} bercakap={bercakap} /></div>
+          <Mata kelas="mata-lawan" nama={pencabar.namaPendek} skor={hasil?.skorLawan ?? 0} />
+          {dialog && hasil ? (
+            <div className="ruang-dialog">
+              <Dialog
+                babak={[hasil.status === 'kalah' ? DIALOG.customerKalah : bolehTuntut ? DIALOG.customerMenang : DIALOG.customerMenangTanpaVoucher]}
+                no={0}
+                bercakap={setBercakap}
+              />
+            </div>
+          ) : (
+            <div className="tangan tangan-lawan"><Tangan3D siapa="lawan" pilihan={tanganLawan} /></div>
+          )}
+          <div className="tangan tangan-pemain"><Tangan3D siapa="pemain" pilihan={tanganPemain} /></div>
+          <Mata kelas="mata-pemain" nama="Anda" skor={hasil?.skorPemain ?? 0} />
+          <p className={`pil ${nada}`} role="status">{ayat}</p>
         </div>
-        {dialog && hasil ? (
-          <Dialog
-            babak={[hasil.status === 'kalah' ? DIALOG.customerKalah : bolehTuntut ? DIALOG.customerMenang : DIALOG.customerMenangTanpaVoucher]}
-            no={0}
-            bercakap={setBercakap}
-          />
-        ) : (
-          <div className="tangan"><Tangan pilihan={tanganLawan} lengan="var(--emas)" /></div>
-        )}
-      </section>
-
-      <p className={`jalur ${nada}`} role="status">{ayat}</p>
-
-      <section className="separuh pemain">
-        <div className="sudut">
-          <Papan nama={perlawanan.nama} skor={hasil?.skorPemain ?? 0} />
-        </div>
-        <div className="tangan"><Tangan pilihan={tanganPemain} lengan="var(--dakwat)" /></div>
-      </section>
+      </div>
 
       {tamat ? (
         <div className="kawalan">
@@ -156,7 +154,7 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
         <div className="kawalan" role="group" aria-label="Pilihan anda">
           {PILIHAN.map((p) => (
             <button key={p} className="pilihan" onClick={() => pilih(p)} aria-disabled={fasa === 'kira'}>
-              <span className="pilihan-ikon"><Tangan pilihan={p} lengan="var(--dakwat)" /></span>
+              <IkonTangan pilihan={p} />
               {NAMA[p]}
             </button>
           ))}
@@ -166,9 +164,10 @@ export function Gelanggang({ perlawanan, mainSemula, keluar, menang, adaVoucher,
   )
 }
 
-const Papan = ({ nama, skor }: { nama: string; skor: number }) => (
-  <div className="papan">
-    <span className="papan-nama">{nama}</span>
-    <span className="papan-skor" key={skor} aria-label={`${skor} mata`}>{skor}</span>
+/** Skor sebagai bola emas: satu bola untuk setiap mata. */
+const Mata = ({ kelas, nama, skor }: { kelas: string; nama: string; skor: number }) => (
+  <div className={`mata ${kelas}`} role="img" aria-label={`${nama}: ${skor} daripada ${MATA_MENANG} mata`}>
+    <span>{nama}</span>
+    {Array.from({ length: MATA_MENANG }, (_, i) => <i key={i} className={i < skor ? 'isi' : ''} />)}
   </div>
 )
